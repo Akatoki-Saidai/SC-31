@@ -26,11 +26,11 @@ class BMP:
         self.bus = i2cbus
         OSR_CONFIG = (PRS_OVERSAM << 3) | TEMP_OVERSAM | (0b01 << 6)
         ODR_CONFIG = PWR_mode | (0b0 << 7) | (ODR << 2)
-        bus.write_byte_data(TH_addr, OSR_addr, OSR_CONFIG)
-        bus.write_byte_data(TH_addr, ODR_addr, ODR_CONFIG)
-    def read():
+        self.bus.write_byte_data(TH_addr, OSR_addr, OSR_CONFIG)
+        self.bus.write_byte_data(TH_addr, ODR_addr, ODR_CONFIG)
+    def read(self):
         data = []
-        data = bus.read_i2c_block_data(TH_addr, DATA_first_addr, 6)
+        data = self.bus.read_i2c_block_data(TH_addr, DATA_first_addr, 6)
 
         temprature = (data[0] | (data[1] << 8) | (data[2] << 16)) / (2 ** 16)
         pressure = (data[3] | (data[4] << 8) | (data[5] << 16)) / (2 ** 6)
