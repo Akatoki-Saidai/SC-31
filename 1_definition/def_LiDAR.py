@@ -9,18 +9,18 @@ LiDAR_addr = 0x10
 class TFmini:
     def __init__(self, i2cbus):
         self.bus = i2cbus
-    def read():
+    def read(self):
         try:
             #Obtain Data Frame in 9bytes-cm  
             command = [0x5A, 0x05, 0x00, 0x01, 0x60]
 
-            write_data = i2c_msg.write(LiDAR_addr, command)
-            bus.i2c_rdwr(write_data)
+            write_data = self.i2c_msg.write(LiDAR_addr, command)
+            self.bus.i2c_rdwr(write_data)
             
             time.sleep(0.001)
             
             read_data = i2c_msg.read(LiDAR_addr, 9)
-            bus.i2c_rdwr(read_data)
+            self.bus.i2c_rdwr(read_data)
 
             data = list(read_data)
         

@@ -8,22 +8,22 @@ from smbus2 import SMbus
 I2C_ADDRESS = 0x0E
 
 class BM:
-    def __init__(self, i2cbus)
+    def __init__(self, i2cbus):
         self.bus = i2cbus
-        device_id = bus.read_byte_data(I2C_ADDRESS, 0x0F)
+        device_id = self.bus.read_byte_data(I2C_ADDRESS, 0x0F)
         if device_id != 0x41:
             raise RuntimeError("BM1422AGMV is not detected")
         else:
             # CTRL_SETTING1 -> OUTPUT_DATA_BIT : 14bit, ODR : 100Hz
-            bus.write_byte_data(I2C_ADDRESS, 0x1B, 0xC8)
+            self.bus.write_byte_data(I2C_ADDRESS, 0x1B, 0xC8)
             # SENSOR_ACTIVATE
-            bus.write_byte_data(I2C_ADDRESS, 0x5C, 0x00)
-            bus.write_byte_data(I2C_ADDRESS, 0x5D, 0x00)
+            self.bus.write_byte_data(I2C_ADDRESS, 0x5C, 0x00)
+            self.bus.write_byte_data(I2C_ADDRESS, 0x5D, 0x00)
             # CTRL_SETTING2 -> DRDY_CONF : activate, AD_converter_STATUS : start
-            bus.write_byte_data(I2C_ADDRESS, 0x1C, 0x0C)
-            bus.write_byte_data(I2C_ADDRESS, 0x1D, 0x40)
-    def read():
-        data = bus.read_i2c_block_data(I2C_ADDRESS, 0x10, 6)
+            self.bus.write_byte_data(I2C_ADDRESS, 0x1C, 0x0C)
+            self.bus.write_byte_data(I2C_ADDRESS, 0x1D, 0x40)
+    def read(self):
+        data = self.bus.read_i2c_block_data(I2C_ADDRESS, 0x10, 6)
         values = [
             int.from_bytes(bytes(data[i:i+2]), "little", signed = True)
             for i in range(0, 6, 2)

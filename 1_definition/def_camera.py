@@ -9,11 +9,9 @@ class camera:
         self.camera = PiCamera()
         camera.resolution = (640, 480)
         camera.framerate = 30
+    def cameraRead(self):
         raw_capture = PiRGBArray(camera, size=(640, 480))
-
-
-    def cameraRead():
-        camera.capture(raw_capture, format="bgr", use_video_port=True)
+        self.camera.capture(raw_capture, format="bgr", use_video_port=True)
 
         frame = raw_capture.array.copy()
 
