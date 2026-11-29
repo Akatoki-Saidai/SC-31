@@ -10,6 +10,8 @@ import time
 busnum = 1
 bus = SMBus(busnum)
 
+ICM42670P = ICM(bus)
+
 BMP581 = BMP(bus)
 
 while(True):
