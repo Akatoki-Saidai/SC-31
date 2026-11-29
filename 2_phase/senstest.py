@@ -17,3 +17,4 @@ BMP581 = BMP(bus)
 while(True):
     time.sleep(1)
     print(BMP581.read())
+    print(ICM42670P.read())
