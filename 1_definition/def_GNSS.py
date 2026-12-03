@@ -4,7 +4,6 @@
 # ----------------------------------------
 from smbus2 import i2c_msg,SMBus
 import time
-import threading
 import queue
 
 device_address = 0x42 # I2c address of the GNSS module
