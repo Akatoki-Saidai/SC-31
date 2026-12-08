@@ -1,0 +1,21 @@
+import threading
+import smbus2
+from contextlib import contextmanager
+
+class i2c_manager:
+    def __init__(self,busnum):
+        self.bus =smbus2.SMBus(busnum)
+        self.lock = threading.Lock()
+
+    def close(self):
+        self.bus.close()
+
+    @contextmanager
+    def transaction(self):
+        with self.lock:
+            yield self.bus
+
+
+
+
+

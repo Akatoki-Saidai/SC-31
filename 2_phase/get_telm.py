@@ -11,8 +11,6 @@ from def_Magnetic import BM
 
 class GetTelm:
     def __init__(self, bus):
-        busnum = 1
-        self.bus = SMBus(busnum)
         # Initialize sensor objects
         ICM42670P = ICM(bus)
         BMP581 = BMP(bus)
@@ -23,7 +21,7 @@ class GetTelm:
         return sens_data = {
             "BMP581": BMP581.read(),
             "ICM42670P": ICM42670P.read(),
-            "GNSS": GNSS.read(),
+            "GNSS": GNSS.gnssloop(), #before: GNSS.read()
             "TMmini": TMmini.read(),
             "BM": BM.read()
         }

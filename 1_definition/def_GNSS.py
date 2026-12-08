@@ -14,7 +14,8 @@ num_bytes_addr = 0xfd
 message_addr = 0xff
 
 class GNSS:
-    def __init__(self):
+    def __init__(self,bus):
+        self.bus = bus
         self.pending = b""
 
     ### calculate checksum ###
@@ -365,31 +366,29 @@ class GNSS:
             return None
 
     def gnss_loop(self,gnss_queue,stop_event):
-        busNum = 1
-        with SMBus(busNum) as bus:
-            flag=self.configure_gnss(bus)
-            
-            if flag ==1:
+        flag=self.configure_gnss(self.bus)
+        
+        if flag ==1:
 
-                while not stop_event.is_set():
-                    gnss_data = self.get_ubx_nav_pvt(bus)
-                    if gnss_data is not None:
+            while not stop_event.is_set():
+                gnss_data = self.get_ubx_nav_pvt(bus)
+                if gnss_data is not None:
+                    try:
+                        gnss_queue.put_nowait(gnss_data)
+                    except queue.Full:
+                        try:
+                            gnss_queue.get_nowait()
+                        except queue.Empty:
+                            pass
+
                         try:
                             gnss_queue.put_nowait(gnss_data)
                         except queue.Full:
-                            try:
-                                gnss_queue.get_nowait()
-                            except queue.Empty:
-                                pass
-
-                            try:
-                                gnss_queue.put_nowait(gnss_data)
-                            except queue.Full:
-                                pass
+                            pass
 
 
-            else: 
-                print("GNSS configuration is failed.",flag)
+        else: 
+            print("GNSS configuration is failed.",flag)
 
 
 

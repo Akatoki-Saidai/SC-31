@@ -33,7 +33,7 @@ if __name__ == "__main__":
         pass
     #run_long_distance_phase(dictionary)
     finally:
-        stop_event.set()
+        stop_event.set() 
         gnss_thread.join()
 
 
