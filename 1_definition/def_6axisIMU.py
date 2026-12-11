@@ -39,6 +39,12 @@ class ICM:
             *[v / ACCEL_SCALE for v in values[:3]],
             *[v / GYRO_SCALE for v in values[3:]]
         )
+if __name__ == "__main__":
+    # Initialize I2C bus
+    bus = smbus2.SMBus(1)
+    imu = ICM(bus)
+
+    print(imu.read())  # Read and print sensor data
 '''
 import time
 import math
