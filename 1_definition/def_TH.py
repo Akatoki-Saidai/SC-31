@@ -36,3 +36,9 @@ class BMP:
         pressure = (data[3] | (data[4] << 8) | (data[5] << 16)) / (2 ** 6)
 
         return temprature, pressure
+
+if __name__ == "__main__":
+    bus = SMBus(1)
+    bmp = BMP(bus)
+
+    print(bmp.read())  # Read and print sensor data
