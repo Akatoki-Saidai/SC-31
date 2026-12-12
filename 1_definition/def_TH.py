@@ -59,4 +59,4 @@ if __name__ == "__main__":
         tmp, prs, alt = bmp.read()
         print(f"Temperature: {tmp} °C, Pressure: {prs} hPa, Relative Altitude: {(pre_altitude - alt) ** 2} cm")
         pre_altitude = alt
-        time.sleep(1)
+        time.sleep(0.1)
