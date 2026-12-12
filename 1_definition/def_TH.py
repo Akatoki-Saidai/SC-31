@@ -43,9 +43,6 @@ class BMP:
 
         return temprature, pressure, altitude
     def altitude(self, temperature, pressure, sea_level_pressure=101325):
-        temperature = float(Decimal(str(temperature)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
-        pressure = float(Decimal(str(pressure)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
-
         # Calculate altitude using the barometric formula
         return ( (sea_level_pressure / pressure) ** (1/5.257) - 1) * (temperature + 273.15) / 0.0065
 if __name__ == "__main__":
