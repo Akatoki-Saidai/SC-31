@@ -29,6 +29,10 @@ class ICM:
         # PWR_MANAGEMENT -> GYRO_MODE : low noise, ACCEL_MODE : low noise
         self.bus.write_byte_data(I2C_ADDRESS, 0x31, 0x0F)
 
+        for reg in [0x31, 0x32, 0x33]:
+            value = self.bus.read_byte_data(I2C_ADDRESS, reg)
+            print(f"Register 0x{reg:02X}: 0x{value:02X}")
+
     # Read acceleration and angular velocity
     def read(self):
         data = self.bus.read_i2c_block_data(I2C_ADDRESS, 0x0B, 12)
@@ -46,9 +50,6 @@ if __name__ == "__main__":
     # Initialize I2C bus
     bus = smbus2.SMBus(1)
     imu = ICM(bus)
-    for reg in [0x31, 0x32, 0x33]:
-        value = self.bus.read_byte_data(I2C_ADDRESS, reg)
-        print(f"Register 0x{reg:02X}: 0x{value:02X}")
     import time
     while True:
         print(imu.read())  # Read and print sensor data
