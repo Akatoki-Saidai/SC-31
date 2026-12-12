@@ -29,10 +29,6 @@ class ICM:
         # PWR_MANAGEMENT -> GYRO_MODE : low noise, ACCEL_MODE : low noise
         self.bus.write_byte_data(I2C_ADDRESS, 0x1F, 0x0F)
 
-        for reg in [0x1F, 0x20, 0x21]:
-            value = self.bus.read_byte_data(I2C_ADDRESS, reg)
-            print(f"Register 0x{reg:02X}: 0x{value:02X}")
-
     # Read acceleration and angular velocity
     def read(self):
         data = self.bus.read_i2c_block_data(I2C_ADDRESS, 0x0B, 12)
