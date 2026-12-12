@@ -44,19 +44,16 @@ class BMP:
         return temprature, pressure, altitude
     def altitude(self, temperature, pressure, sea_level_pressure=101325):
         temperature = float(Decimal(str(temperature)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
-  # in Celsius
         pressure = float(Decimal(str(pressure)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
-  # in Pa
         # Calculate altitude using the barometric formula
         return ( (sea_level_pressure / pressure) ** (1/5.257) - 1) * (temperature + 273.15) / 0.0065
 if __name__ == "__main__":
     import time
     bus = SMBus(1)
     bmp = BMP(bus)
-    pre_altitude = 0.0
+    _, _, absolute_altitude = bmp.read()
     while True:
+        time.sleep(1)
         tmp, prs, alt = bmp.read()
-        print(f"Temperature: {tmp} °C, Pressure: {prs} Pa, Relative Altitude: {(pre_altitude - alt) * 100} cm")
-        pre_altitude = alt
-        time.sleep(0.1)
+        print(f"Temperature: {tmp} °C, Pressure: {prs} Pa, Relative Altitude: {(alt - absolute_altitude) * 100} cm")
