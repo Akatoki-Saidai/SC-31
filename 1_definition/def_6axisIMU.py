@@ -7,6 +7,9 @@ import smbus2
 
 # I2C settings
 I2C_ADDRESS = 0x69  # ICM-42670-P I2C address
+# Sensor data conversion settings
+ACCEL_SCALE = 8192.0
+GYRO_SCALE = 131.0
 
 class ICM:
     def __init__(self, i2cbus):
@@ -51,10 +54,6 @@ import math
 import numpy as np
 # Measurement phase
 PHASE = "descent"  # descent: during free fall, landed: after landing
-
-# Sensor data conversion settings
-ACCEL_SCALE = 8192.0
-GYRO_SCALE = 131.0
 
 # Detection conditions
 TILT_THRESHOLD = 30.0
