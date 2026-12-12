@@ -46,8 +46,10 @@ if __name__ == "__main__":
     # Initialize I2C bus
     bus = smbus2.SMBus(1)
     imu = ICM(bus)
-
-    print(imu.read())  # Read and print sensor data
+    import time
+    while True:
+        print(imu.read())  # Read and print sensor data
+        time.sleep(0.1)  # Delay for 100ms
 '''
 import time
 import math
