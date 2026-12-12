@@ -12,16 +12,16 @@ from def_Magnetic import BM
 class GetTelm:
     def __init__(self, bus):
         # Initialize sensor objects
-        ICM42670P = ICM(bus)
-        BMP581 = BMP(bus)
-        GNSS = GNSS(bus)
-        TMmini = TMmini(bus)
-        BM = BM(bus)
+        self.ICM42670P = ICM(bus)
+        self.BMP581 = BMP(bus)
+        self.GNSS = GNSS(bus)
+        self.TMmini = TMmini(bus)
+        self.BM = BM(bus)
     def read(self):
         return sens_data = {
-            "BMP581": BMP581.read(),
-            "ICM42670P": ICM42670P.read(),
-            "GNSS": GNSS.gnssloop(), #before: GNSS.read()
-            "TMmini": TMmini.read(),
-            "BM": BM.read()
+            "BMP581": self.BMP581.read(),
+            "ICM42670P": self.ICM42670P.read(),
+            "GNSS": self.GNSS.gnssloop(), #before: GNSS.read()
+            "TMmini": self.TMmini.read(),
+            "BM": self.BM.read()
         }
