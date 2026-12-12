@@ -395,6 +395,7 @@ class GNSS:
 
 
 if __name__ == "__main__":
+    import time
     # test_message = bytes(3)+make_ubx_nav_pvt_testdata()
     # flag,frag_data,packetdata = find_ubx_nav_pvt(test_message)
     # print("flag is : ",flag,"\nfrag_data is : ",frag_data.hex(" "),"\npacket data is : ",packetdata.hex(" ")) 
@@ -413,6 +414,7 @@ if __name__ == "__main__":
             while True:
                 gnss_data = gnss.get_ubx_nav_pvt(bus)
                 print(gnss_data)
+                time.sleep(1)
 
         else: 
             print("GNSS configuration is failed.",flag)
