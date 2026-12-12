@@ -4,6 +4,9 @@
 # ----------------------------------------
 from smbus2 import SMBus
 
+TEMP_SCALE = 2 ** 16
+PRESS_SCALE = 2 ** 6
+
 # addr
 TH_addr = 0x47
 DATA_first_addr = 0x1D
@@ -32,13 +35,15 @@ class BMP:
         data = []
         data = self.bus.read_i2c_block_data(TH_addr, DATA_first_addr, 6)
 
-        temprature = (data[0] | (data[1] << 8) | (data[2] << 16)) / (2 ** 16)
-        pressure = (data[3] | (data[4] << 8) | (data[5] << 16)) / (2 ** 6)
+        temprature = (data[0] | (data[1] << 8) | (data[2] << 16)) / TEMP_SCALE
+        pressure = (data[3] | (data[4] << 8) | (data[5] << 16)) / PRESS_SCALE
 
         return temprature, pressure
 
 if __name__ == "__main__":
+    import time
     bus = SMBus(1)
     bmp = BMP(bus)
-
-    print(bmp.read())  # Read and print sensor data
+    while True:
+        print(bmp.read())  # Read and print sensor data             
+        time.sleep(1)
