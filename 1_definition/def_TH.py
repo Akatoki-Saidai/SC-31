@@ -42,7 +42,7 @@ class BMP:
         altitude = self.altitude(temprature, pressure)
 
         return temprature, pressure, altitude
-    def altitude(self, temperature, pressure, sea_level_pressure=1013.25):
+    def altitude(self, temperature, pressure, sea_level_pressure=101325):
         temperature = float(Decimal(str(temperature)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
   # in Celsius
         pressure = float(Decimal(str(pressure)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
