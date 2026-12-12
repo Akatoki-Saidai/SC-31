@@ -46,10 +46,13 @@ if __name__ == "__main__":
     # Initialize I2C bus
     bus = smbus2.SMBus(1)
     imu = ICM(bus)
+    for reg in [0x31, 0x32, 0x33]:
+    value = self.bus.read_byte_data(I2C_ADDRESS, reg)
+    print(f"Register 0x{reg:02X}: 0x{value:02X}")
     import time
     while True:
         print(imu.read())  # Read and print sensor data
-        time.sleep(0.1)  # Delay for 100ms
+        time.sleep(1)  # Delay for 100ms
 '''
 import time
 import math
