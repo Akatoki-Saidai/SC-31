@@ -23,13 +23,13 @@ class ICM:
 
         # Initialize the sensor
         # GYRO_CONFIG -> GYRO_FULLSCALERANGE_SELECT : ±250bps, GYRO_ODR : 100Hz
-        self.bus.write_byte_data(I2C_ADDRESS, 0x32, 0x69)
+        self.bus.write_byte_data(I2C_ADDRESS, 0x20, 0x69)
         # ACCEL_CONFIG -> ACCEL_FULLSCALERANGE_SELECT : ±4g, ACCEL_ODR : 100Hz
-        self.bus.write_byte_data(I2C_ADDRESS, 0x33, 0x49)
+        self.bus.write_byte_data(I2C_ADDRESS, 0x21, 0x49)
         # PWR_MANAGEMENT -> GYRO_MODE : low noise, ACCEL_MODE : low noise
-        self.bus.write_byte_data(I2C_ADDRESS, 0x31, 0x0F)
+        self.bus.write_byte_data(I2C_ADDRESS, 0x1F, 0x0F)
 
-        for reg in [0x31, 0x32, 0x33]:
+        for reg in [0x1F, 0x20, 0x21]:
             value = self.bus.read_byte_data(I2C_ADDRESS, reg)
             print(f"Register 0x{reg:02X}: 0x{value:02X}")
 
