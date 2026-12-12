@@ -405,7 +405,7 @@ if __name__ == "__main__":
 
     busNum = 1
     with SMBus(busNum) as bus:
-        gnss = GNSS()
+        gnss = GNSS(bus)
         flag=gnss.configure_gnss(bus)
         
         if flag ==1:
