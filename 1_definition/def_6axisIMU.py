@@ -8,8 +8,8 @@ import smbus2
 # I2C settings
 I2C_ADDRESS = 0x69  # ICM-42670-P I2C address
 # Sensor data conversion settings
-ACCEL_SCALE = 8192.0
-GYRO_SCALE = 131.0
+ACCEL_SCALE = 8192.0 # datasheet page 11 ACCEL_UI_FS_SEL = 10
+GYRO_SCALE = 131.0 # datasheet page 10 GYRO_UI_FS_SEL = 01
 
 class ICM:
     def __init__(self, i2cbus):
