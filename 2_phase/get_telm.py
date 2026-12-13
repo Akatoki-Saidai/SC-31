@@ -25,3 +25,6 @@ class GetTelm:
             "TMmini": self.TMmini.read(),
             "BM": self.BM.read()
         }
+
+# refer to each sensor ODR
+# be sure to set the same ODR for all sensors to avoid data loss
