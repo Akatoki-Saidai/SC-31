@@ -48,7 +48,8 @@ if __name__ == "__main__":
     imu = ICM(bus)
     import time
     while True:
-        print(imu.read())  # Read and print sensor data
+        data = imu.read()
+        print(data[2])  # Read and print sensor data
         time.sleep(0.05)  # Delay for 100ms
 '''
 import time
