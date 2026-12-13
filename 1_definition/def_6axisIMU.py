@@ -49,7 +49,7 @@ if __name__ == "__main__":
     import time
     while True:
         print(imu.read())  # Read and print sensor data
-        time.sleep(1)  # Delay for 100ms
+        time.sleep(0.05)  # Delay for 100ms
 '''
 import time
 import math
