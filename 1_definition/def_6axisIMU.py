@@ -49,8 +49,8 @@ if __name__ == "__main__":
     import time
     while True:
         data = imu.read()
-        print(data[2])  # Read and print sensor data
-        time.sleep(0.05)  # Delay for 100ms
+        print(data)  # Read and print sensor data
+        time.sleep(0.05)  # Delay for 5ms
 '''
 import time
 import math
