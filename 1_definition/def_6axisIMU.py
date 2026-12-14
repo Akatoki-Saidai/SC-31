@@ -1,12 +1,10 @@
-# BMP581_reader
-# ----------------------------------------
-# Plz refer to -> https://www.digikey.jp/ja/products/detail/tdk-invensense/ICM-42605/9816540
-# ----------------------------------------
-
 # ICM42670-P_reader
 # ----------------------------------------
 # Plz refer to -> https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000451-icm-42670-p.pdf
 # ----------------------------------------
+
+import init_GPIO
+GPIO = init_GPIO.GPIOsetup()
 
 import smbus2
 
