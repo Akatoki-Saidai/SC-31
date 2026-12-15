@@ -9,6 +9,8 @@ FREQUENCY = 1000
 # GPIOの初期設定
 GPIO.setmode(GPIO.BCM)
 GPIO.setup(PWM_PIN, GPIO.OUT)
+GPIO.setup(9, GPIO.OUT)
+GPIO.output(9, GPIO.HIGH)
 
 # PWMインスタンスの生成
 pwm = GPIO.PWM(PWM_PIN, FREQUENCY)
