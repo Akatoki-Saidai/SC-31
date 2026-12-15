@@ -1,9 +1,9 @@
 import RPi.GPIO as GPIO
 import time
 
-NSLEEP_PIN = 17
-AIN1_PIN = 27
-AIN2_PIN = 4
+NSLEEP_PIN = 9
+AIN1_PIN = 17
+AIN2_PIN = 27
 FREQUENCY = 1000
 
 GPIO.setwarnings(False)
