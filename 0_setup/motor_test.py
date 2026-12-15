@@ -2,8 +2,8 @@ import RPi.GPIO as GPIO
 import time
 
 NSLEEP_PIN = 9   # 物理21番
-AIN1_PIN = 17    # 物理11番 (PWM)
-AIN2_PIN = 27    # 物理13番 (方向制御用: LOW固定で正転)
+AIN1_PIN = 18    # 物理11番 (PWM)
+AIN2_PIN = 4    # 物理13番 (方向制御用: LOW固定で正転)
 FREQUENCY = 1000
 
 GPIO.setwarnings(False)
