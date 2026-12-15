@@ -41,14 +41,12 @@ from init_GPIO import GPIOsetup
 #モーター駆動入れる
 #本体の動かし方をいれる
 #stepの数字逐一確認
-#timeの管理
+#timeの管理 sleepも必要なものか適切な時間か要検討
 #実際の環境を気にかける
 #パラシュート分離は空中で時間がぶれるんじゃないの？要確認
 #加速度の向き、imuの向き確認
 #実験のlog見て実際の数値とかブレ見ながら調整必須
-#LiDARが死んでるのかデータが取れない高さか混同しないようにする　←今のスレッド導入で解決しそう
-#スレッド導入したんで中身も変える　とはいえあまり理解できてない
-#簡単なスレッド形式で問題がないか確認
+#Lock使ったスレッド形式で問題がないか確認
 #今のLiDAR関数だと正しい値が出せてないときNoneを返すから今のままだと返す値が狂ってるときは生きてる判定になるけど死んでる判定にしてもいいかも
 #↑バグはスレッドで受け止めてくれるなら問題がないのでは
 
@@ -58,6 +56,7 @@ from init_GPIO import GPIOsetup
 #空中分離の判定は出来る限りバグの無い厳格な形にしたい　とはいえ動かないことも怖い
 #急な機器の数値ブレはどこまで考えるか　どこまできれいに処理できるか
 #time.sleep()使うのLiDARだけならスレッドもLiDARだけでいいかね
+#落ちたら即分離も作った方がいい
 
    #～stepの構造関連～
    #ある程度stepの統合したい　←概形を作ってからかな
@@ -68,242 +67,257 @@ from init_GPIO import GPIOsetup
 #上がる前でも後でも高さの初期値があったら使えるかも
 
 
-# 共有変数
-lidar_data = None
-# 停止用
-stop_event = threading.Event()
+def start_lidar_thread(lidar):
+    state = {
+        "data": None,
+        "alive": False,
+        "none_count": 0,
+    }
+    #Lock使用
+    lock = threading.Lock()
+    stop_event = threading.Event()
+
+    def _loop():
+        while not stop_event.is_set():
+            try:
+                d = lidar.read()
+                with lock:
+                    state["data"] = d
+                    if d is None:
+                        state["none_count"] += 1
+                        # 連続で取れない場合のみ異常扱い　とはいえ読み取り関数側の待機時間と関係あるから要確認・調整
+                        if state["none_count"] >= 20:
+                            state["alive"] = False
+                    else:
+                        state["none_count"] = 0
+                        state["alive"] = True
+            except Exception as e:
+                print(f"LiDAR Error: {e}")
+                with lock:
+                    state["alive"] = False
+
+    t = threading.Thread(target=_loop, name="LiDAR_Thread", daemon=True)
+    t.start()
+    return t, stop_event, state, lock
 
 
-def lidar_loop(lidar, stop_event):
+def safe_norm(ax, ay, az):
+    return math.sqrt(ax * ax + ay * ay + az * az)
 
-    global lidar_data
-    global lidar_alive
 
-    while not stop_event.is_set():
+def main2(initial_altitude=None):
+    phase_start = time.time()
+    phase_timeout_sec = 1800
+    step2_timeout_sec = 180
+    step3_timeout_sec = 180
+    step4_timeout_sec = 180
+    step5_timeout_sec = 180
+    step6_timeout_sec = 180
+    step7_timeout_sec = 180
+    #ここはstepごとに変えていきます　要実験
 
-        try:
+    imu = ICM()
+    th = BMP()
+    lidar = TFmini()
+    gpio = GPIOsetup()
 
-            d = LiDAR.read()
+    lidar_thread, stop_event, lidar_state, lidar_lock = start_lidar_thread(lidar)
 
-            lidar_data = d
-            lidar_alive = True
+    start_h = initial_altitude#待機フェーズでとっておけることを期待
+    #上手く取れない環境なら高度を基にした判定はやめます。
 
-        except Exception as e:
-
-            print(f"LiDAR Error: {e}")
-
-            lidar_alive = False
-
-lidar = TFmini()
-
-lidar_thread = threading.Thread(
-    target=lidar_loop,
-    args=(lidar, stop_event),
-    name="LiDAR_Thread"
-)
-
-lidar_thread.start()
-
-def main2():
-    PHASE2_START_TIME = time.time()
-
-    #制限時間設定 要調整
-    PHASE2_FAIL_SEC = 1800#phase失敗判定までの時間
-    STEP2_FAIL_SEC = 180
-    STEP3_FAIL_SEC = 180
-    STEP4_FAIL_SEC = 180
-    STEP5_FAIL_SEC = 180
-    STEP6_FAIL_SEC = 180
-    STEP7_FAIL_SEC = 180
-
-    cut = False
     step = 2
+    step_start = time.time()
+    cut = False
 
-    while True:#関数がなかったら時限式で分離がしかないかな？パラシュートは空中分離以外でもいいだろうし　←とはいえ空中分離
-        #関数が入ってるか確認　待機フェーズ時点と統合したら短くなるかも？
-        #関数が入ってなかったら一旦関数を入れなおすみたいなことも検討
-        if (not TFmini) or (not ICM) or (not BMP):
-            STEP5_START_TIME = time.time()
-            step = 5
-        #if not GPIOsetup:
-            #
-        
-        STEP2_START_TIME = time.time()
+    #step変更と開始時間のリセットを行う　よ
+    def set_step(next_step):
+        nonlocal step, step_start
+        step = next_step
+        step_start = time.time()
 
-        while step == 2:
-
-            #制限時間内に全機器の動作が確認できなかったため何が死んでるか確認へ
-            if time.time() - STEP2_START_TIME >= STEP2_FAIL_SEC:
-                STEP5_START_TIME = time.time()
-                step = 5
-                break
-
-            try:
-                h = def_TH.read()
-                if h is None:
-                    time.sleep(0.5)
-                    continue
-                
-                ax,ay,az,gx,gy,gz = def_6axisIMU.read()
-                if if any(v is None for v in [ax, ay, az, gx, gy, gz]):
-                    time.sleep(0.5)
-                    continue
-
-                d = lidar_data
-                if lidar_alive == True:
-                    time.sleep(0.5)
-                    continue
-            except:
-                continue
-
-            #全機器動作確認完了
-            STEP3_START_TIME = time.time()
-            step = 3
-
-        while step == 3:
-            if time.time() - STEP3_STRAT_TIME >= STEP3_FAIL_SEC:
-                cut = True
-                break
-
-            time.sleep(1.0)
-
-            try:
-                h =def_TH.read()
-                if h is None:
-                    continue
-                
-                ax,ay,az,gx,gy,gz=def_6axisIMU.read()
-                if any(v is None for v in [ax,ay,az,gx,gy,gz]):
-                    continue
-
-                #落下判定(仮)
-                #一定時間加速度が一定値より大きい＋高度変化が丸いかなと思ってます
-                g = math.sqrt(ax**2 + ay**2 + az**2)
-                if g > 1 and start_h - h > 1:
-                    STEP4_START_TIME = time.time()
-                    step = 4
-                    break
-            except:
-                continue
-
-        while step==4:
-            FALL_TIME_SEC = 1800 #分離までの時間
-            if time.time() - STEP4_START_TIME >= STEP4_FAIL_SEC:
-                cut = True
-                break
-
-            try:#ここも機器のバグでtan(theta)が小さくなったりしかねない？やっぱり落下判定は機体の状況の安定性確保のためいるか
-                ax,ay,az,gx,gy,gz=def_6axisIMU.read()
-                d=lidar_data
-
-                #船首方向(ax)と重力方向の角度を求める　tan(theta)が小さいときは船首方向が重力方向に近いとき
-                theta = math.acos(ax / math.sqrt(ax**2 + ay**2 + az**2))
-                
-                time.sleep(0.5)
-                
-                k=math.tan(theta)*d
-
-                if k<=1 and d<=1.3:
-                    cut = True
-                    break
-            except:
-                continue
-
-        while step == 5:
-            if time.time() - STEP5_START_TIME = STEP5_FAIL_SEC:
-                cut = True
-                break
-            
-            #動作していないのはなにか確認
-            LiDAR = False
-            imu = False
-            th = False#消していいかも
-
-            try:
-                h = def_TH.read()
-                if h is not None:
-                    th = True
-            except:
-                pass
-                
-
-            try:
-                ax,ay,az,gx,gy,gz = def_6axisIMU.read()
-                if all(v is not None for v in [ax,ay,az,gx,gy,gz]):
-                    imu = True
-            except:
-                pass
-
-            try:
-                if lidar_alive == True:
-                    LiDAR = True
-            except:
-                pass
-
-            if LiDAR == True and imu == True:
-                STEP4_START_TIME = time.time()
-                step = 4
-                break
-            if LiDAR == True:
-                STEP6_START_TIME = time.time()
-                step = 6
-                break
-            if th == True:
-                STEP7_START_TIME = time.time()
-                step = 7
-                break
-
-        while step == 6:#LiDARは生きてる時の空中分離判定
-        if time.time() - STEP6_START_TIME = STEP6_FAIL_SEC:
-                cut = True
-                break
-        
-            try:
-                d = def_LiDAR.read()
-                if d <1.3:
-                    cut = True
-                    break
-                time.sleep(0.5)
-            except:
-                continue
-
-        while step == 7:#THは生きてる時の空中分離判定 無茶かも　これを他の空中分離判定に入れるのはいいかもだけど止まりやすくはなるよね
-        if time.time() - STEP7_START_TIME = STEP7_FAIL_SEC:
-                cut = True
-                break
-         
-            try:
-                h = def_TH.read()
-                if syokikoudo - h > 1:
-                    cut = True
-                    break
-                time.sleep(0.5)
-            except:
-                continue
-
-        #切断可能判定
-        if cut == True:
-            break
-
-    #パラシュート分離
     try:
+        while not cut:
+            now = time.time()
 
-    except:#ここで切れなかったら何らかの判定をすべきか否か  切れた判定はどうしようかな
-        pass
+            #強制カット
+            if now - phase_start >= phase_timeout_sec:
+                print("Phase timeout -> force cut")
+                cut = True
+                break
 
+            #ここで距離を取り直し　毎周とるじゃなくてstepの頭に付ける方がCPU負荷が軽いなら変えてもいいかな
+            with lidar_lock:
+                d = lidar_state["data"]
+                lidar_ok = lidar_state["alive"]
 
+            if step == 2:
+                if now - step_start >= step2_timeout_sec:
+                    set_step(5)
+                    continue
 
-    #姿勢判定　姿勢判定だけして駆動は遠距離に任せたかったり
+                try:
+                    h = th.read()
+                    imu_val = imu.read()
+                    if h is None or imu_val is None or not lidar_ok or d is None:
+                        time.sleep(0.2)
+                        continue
+
+                    ax, ay, az, gx, gy, gz = imu_val
+                    if any(v is None for v in (ax, ay, az, gx, gy, gz)):
+                        time.sleep(0.2)
+                        continue
+
+                    if start_h is None:
+                        start_h = h
+                    
+                    set_step(3)
+
+                except Exception as e:
+                    print(f"Step 2 error: {e}")
+                    time.sleep(0.2)
+
+            elif step == 3:
+                if now - step_start >= step3_timeout_sec:
+                    cut = True
+                    continue
+
+                time.sleep(0.5)
+                try:
+                    h = th.read()
+                    imu_val = imu.read()
+
+                    if h is None or imu_val is None:
+                        continue
+
+                    ax, ay, az, gx, gy, gz = imu_val
+                    if any(v is None for v in (ax, ay, az, gx, gy, gz)):
+                        continue
+
+                    #仮置き　初期高度とれなさそうなら消して構造を変えます
+                    if start_h is None:
+                        start_h = h
+
+                    #センサー単位・軸の向き・落下中の加速度挙動を実機ログで確認して調整する
+                    #落下判定の要素も相談しつつ決めたい
+                    _ = safe_norm(ax, ay, az)
+                    g = math.sqrt(ax**2 + ay**2 + az**2)
+                    if (start_h - h) > 1.0 and g > 1:
+                        set_step(4)
+                except Exception as e:
+                    print(f"Step 3 error: {e}")
+
+            elif step == 4:
+                if now - step_start >= step4_timeout_sec:
+                    cut = True
+                    continue
+
+                time.sleep(0.2)
+                try:
+                    imu_val = imu.read()
+                    if imu_val is None or d is None:
+                        continue
+
+                    ax, ay, az, gx, gy, gz = imu_val
+                    if any(v is None for v in (ax, ay, az, gx, gy, gz)):
+                        continue
+
+                    #バグ取り
+                    norm = safe_norm(ax, ay, az)
+                    if norm < 1e-6:
+                        continue
+
+                    #重力方向と船首方向(ax)の角度差を求めます
+                    #うっかりkが極大に振ったんだとき分岐するか検討
+                    #axのプラスマイナスが狂ってるときの分岐も検討
+                    cos_theta = max(-1.0, min(1.0, ax / norm))
+                    theta = math.acos(cos_theta)
+                    k = math.tan(theta) * d
+                    if k <= 1.0 and d <= 1.3:
+                        cut = True
+                    
+                except Exception as e:
+                    print(f"Step 4 error: {e}")
+
+            elif step == 5:
+                if now - step_start >= step5_timeout_sec:
+                    cut = True
+                    continue
+
+                th_ok = False
+                imu_ok = False
+                try:
+                    if th.read() is not None:
+                        th_ok = True
+                except Exception:
+                    pass
+
+                try:
+                    imu_val = imu.read()
+                    if imu_val is not None and all(v is not None for v in imu_val):
+                        imu_ok = True
+                except Exception:
+                    pass
+
+                #それぞれの状況でできる空中分離判定へ
+                if lidar_ok and imu_ok:
+                    set_step(4)
+                elif lidar_ok:
+                    set_step(6)
+                elif th_ok:
+                    set_step(7)
+                else:
+                    time.sleep(0.5)
+
+            elif step == 6:
+                if now - step_start >= step6_timeout_sec:
+                    cut = True
+                    continue
+
+                time.sleep(0.2)
+                try:
+                    if lidar_ok and d is not None and d < 1.3:
+                        cut = True
+                except Exception as e:
+                    print(f"Step 6 error: {e}")
+
+            elif step == 7:
+                if now - step_start >= step7_timeout_sec:
+                    cut = True
+                    continue
+
+                time.sleep(0.5)
+                try:
+                    h = th.read()
+                    if h is not None and start_h is not None and (start_h - h) > 1.0:
+                        cut = True
+                except Exception as e:
+                    print(f"Step 7 error: {e}")
+
+        #パラシュート分離処理（GPIO駆動？を入れる）
+        #実地で動かして必要時間とかぶれがあるなら調べたい
+        #切れるまで周回させてもいいかも　←バッテリーと相談で回数を決めてもいいかな
+        #それとカットがどうにもうまくいかないときどうするか検討
+        try:
+            pass
+        except Exception as e:
+            print(f"Step cutting error: {e}")
+            pass
+        
+
+    finally:
+        stop_event.set()
+        lidar_thread.join(timeout=2.0)
+
+    #分離後の最低限の姿勢確認　駆動・スタック復帰は遠距離フェーズに頼んだ方がはやいかも
+    #分離して落ちた瞬間前進させたらさらに絡まりにくいかも
     try:
-        ax,ay,az,gx,gy,gz=def_6axisIMU.read()
-        if az>=0:
-            step=8#遠距離フェーズの数字をいれるかスタック検知に行かせるか
-        if az<0:
-            #機体を起こす行動
-    except:
-        pass
+        imu_val = imu.read()
+        if imu_val is not None and imu_val[2] is not None:
+            az = imu_val[2]
+            attitude_ok = az >= 0
+            print(f"Post-cut attitude az={az}, upright={attitude_ok}")
+    except Exception as e:
+        print(f"Post-cut IMU check error: {e}")
 
-    #ここで姿勢が修正できないならスタック判定を出すのがいいかな？なんかにはまって動けないときの処理は遠距離フェーズにあるのかしら
-    #
-    #パラシュート色のなにかが至近距離にあればパラシュートから脱出するような動作を入れてもいいかと思ったけど
-    #遠距離フェーズの仕事の気がしてきた
+    return #なにか
