@@ -23,8 +23,6 @@ pwm.start(0)
 try:
     print("駆動開始（Ctrl+Cで停止）")
     while True:
-        pwm.ChangeDutyCycle(50)
-        time.sleep(2)
         pwm.ChangeDutyCycle(100)
         time.sleep(2)
 
