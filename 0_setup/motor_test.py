@@ -1,37 +1,35 @@
 import RPi.GPIO as GPIO
 import time
 
-NSLEEP_PIN = 9
-AIN1_PIN = 12
-AIN2_PIN = 4
-FREQUENCY = 50
+SERVO_PIN = 12  # BCM番号（ハードウェアPWM対応ピン例）
+FREQUENCY = 50  # 50Hz (周期20ms)
 
 GPIO.setwarnings(False)
 GPIO.setmode(GPIO.BCM)
+GPIO.setup(SERVO_PIN, GPIO.OUT)
 
-GPIO.setup(NSLEEP_PIN, GPIO.OUT)
-GPIO.setup(AIN1_PIN, GPIO.OUT)
-GPIO.setup(AIN2_PIN, GPIO.OUT)
-
-# スリープ解除 & 方向設定
-GPIO.output(NSLEEP_PIN, GPIO.HIGH)
-GPIO.output(AIN2_PIN, GPIO.LOW)
-
-pwm = GPIO.PWM(AIN1_PIN, FREQUENCY)
+pwm = GPIO.PWM(SERVO_PIN, FREQUENCY)
 pwm.start(0)
 
+
+def set_angle(angle):
+  # -90度〜+90度を 0.5ms〜2.4ms（20ms周期で 2.5%〜12%）に変換する目安
+  pulse_ms = 1.45 + (angle / 90.0) * 0.95
+  duty = (pulse_ms / 20.0) * 100.0
+  pwm.ChangeDutyCycle(duty)
+
+
 try:
-    print("駆動開始（Ctrl+Cで停止）")
-    while True:
-        pwm.ChangeDutyCycle(100)
-        time.sleep(2)
-        pwm.ChangeDutyCycle(50)
-        time.sleep(2)
-
+  print("サーボ動作開始（Ctrl+Cで停止）")
+  while True:
+    set_angle(-90)
+    time.sleep(1)
+    set_angle(0)
+    time.sleep(1)
+    set_angle(90)
+    time.sleep(1)
 except KeyboardInterrupt:
-    print("\n停止します")
-
+  print("\n停止します")
 finally:
-    pwm.stop()
-    GPIO.output(NSLEEP_PIN, GPIO.LOW)
-    GPIO.cleanup()
+  pwm.stop()
+  GPIO.cleanup()
