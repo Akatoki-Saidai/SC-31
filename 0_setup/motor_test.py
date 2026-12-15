@@ -2,9 +2,9 @@ import RPi.GPIO as GPIO
 import time
 
 NSLEEP_PIN = 9
-AIN1_PIN = 18
+AIN1_PIN = 12
 AIN2_PIN = 4
-FREQUENCY = 1000
+FREQUENCY = 50
 
 GPIO.setwarnings(False)
 GPIO.setmode(GPIO.BCM)
@@ -24,6 +24,8 @@ try:
     print("駆動開始（Ctrl+Cで停止）")
     while True:
         pwm.ChangeDutyCycle(100)
+        time.sleep(2)
+        pwm.ChangeDutyCycle(50)
         time.sleep(2)
 
 except KeyboardInterrupt:
