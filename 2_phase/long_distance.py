@@ -4,6 +4,7 @@ import queue
 import threading
 import numpy as np
 import cv2
+import math
 from smbus2 import SMBus
 
 sys.path.insert(
@@ -12,6 +13,11 @@ sys.path.insert(
 )
 from def_GNSS import GNSS
 from def_cameraRead import camera
+from def_6axisIMU import ICM
+
+LIMIT_DEG = 30.0     # 異常とみなす傾き
+ABNORMAL_TIME = 2.0  # 異常継続時間
+EXPECTED_Z_SIGN = 1  # 正常時のZ軸加速度の符号（上下逆なら-1）
 
 # OpenCVのHSV範囲: H=0〜179, S=0〜255, V=0〜255
 Parachute_color_range = [
@@ -21,6 +27,13 @@ Parachute_color_range = [
 
 _KERNEL = np.ones((5, 5), np.uint8)
 cam = camera()
+
+def calc_limit_deg(ax, ay, az):
+    accel_total = math.sqrt(ax**2, ay**2, az**2)
+    if accel_total <= 0.001:
+        return 180.0
+    cos_theta = max(-1.0, min(1.0, EXPECTED_Z_SIGN * az / accel_total))
+    return math.degrees(math.acos(cos_theta))
 
 def detect_parachute(
 frame,
@@ -97,6 +110,23 @@ top_crop_ratio=0.0,
 
 def run_long_distance_phase(dictionary):
     pass
+
+while True:
+    now = time.monotonic()
+    try:
+        with i2c_lock:
+            ax, ay, az, gx, gy, gz = imu.read()
+    except OSError:
+        continue
+
+    limit = calc_limit_deg(ax, ay, az)
+    if limit >= LIMIT_THRESHOLD:
+        abnormal_start = None
+    elif now - abnormal_start >= ABNORMAL_TIME:
+        # 2秒以上、異常状態が続いたとき → 復帰動作を開始
+        pass
+    else:
+        abnormal_start = None
 
 if __name__ == "__main__":
 
