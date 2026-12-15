@@ -1,12 +1,18 @@
 # ICM42670-P_reader
 # ----------------------------------------
-# Plz refer to -> https://www.digikey.jp/ja/products/detail/tdk-invensense/ICM-42605/9816540
+# Plz refer to -> https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000451-icm-42670-p.pdf
 # ----------------------------------------
+
+import init_GPIO
+GPIO = init_GPIO.GPIOsetup()
 
 import smbus2
 
 # I2C settings
 I2C_ADDRESS = 0x69  # ICM-42670-P I2C address
+# Sensor data conversion settings
+ACCEL_SCALE = 8192.0 # datasheet page 11 ACCEL_UI_FS_SEL = 10
+GYRO_SCALE = 131.0 # datasheet page 10 GYRO_UI_FS_SEL = 01
 
 class ICM:
     def __init__(self, i2cbus):
@@ -20,11 +26,11 @@ class ICM:
 
         # Initialize the sensor
         # GYRO_CONFIG -> GYRO_FULLSCALERANGE_SELECT : ±250bps, GYRO_ODR : 100Hz
-        self.bus.write_byte_data(I2C_ADDRESS, 0x32, 0x69)
+        self.bus.write_byte_data(I2C_ADDRESS, 0x20, 0x69)
         # ACCEL_CONFIG -> ACCEL_FULLSCALERANGE_SELECT : ±4g, ACCEL_ODR : 100Hz
-        self.bus.write_byte_data(I2C_ADDRESS, 0x33, 0x49)
+        self.bus.write_byte_data(I2C_ADDRESS, 0x21, 0x49)
         # PWR_MANAGEMENT -> GYRO_MODE : low noise, ACCEL_MODE : low noise
-        self.bus.write_byte_data(I2C_ADDRESS, 0x31, 0x0F)
+        self.bus.write_byte_data(I2C_ADDRESS, 0x1F, 0x0F)
 
     # Read acceleration and angular velocity
     def read(self):
@@ -39,16 +45,21 @@ class ICM:
             *[v / ACCEL_SCALE for v in values[:3]],
             *[v / GYRO_SCALE for v in values[3:]]
         )
+if __name__ == "__main__":
+    # Initialize I2C bus
+    bus = smbus2.SMBus(1)
+    imu = ICM(bus)
+    import time
+    while True:
+        data = imu.read()
+        print(data)  # Read and print sensor data
+        time.sleep(0.05)  # Delay for 5ms
 '''
 import time
 import math
 import numpy as np
 # Measurement phase
 PHASE = "descent"  # descent: during free fall, landed: after landing
-
-# Sensor data conversion settings
-ACCEL_SCALE = 8192.0
-GYRO_SCALE = 131.0
 
 # Detection conditions
 TILT_THRESHOLD = 30.0

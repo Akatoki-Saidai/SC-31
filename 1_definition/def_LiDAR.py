@@ -16,9 +16,7 @@ class TFmini:
 
             write_data = self.i2c_msg.write(LiDAR_addr, command)
             self.bus.i2c_rdwr(write_data)
-            
-            time.sleep(0.001)
-            
+                        
             read_data = i2c_msg.read(LiDAR_addr, 9)
             self.bus.i2c_rdwr(read_data)
 
