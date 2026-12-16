@@ -4,7 +4,7 @@ import queue
 import threading
 import numpy as np
 import cv2
-import math
+import math import sqrt, cos, sin
 from smbus2 import SMBus
 
 sys.path.insert(
@@ -114,9 +114,6 @@ top_crop_ratio=0.0,
     except Exception:
         result["error"] = True
         return result
-
-
-
 
 
 
