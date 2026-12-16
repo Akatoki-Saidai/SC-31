@@ -37,5 +37,6 @@ except KeyboardInterrupt:
 
 finally:
     # PWMを停止し、GPIOの設定をリセット
-    pwm.stop()
+    m1.stop()
+    m2.stop()
     GPIO.cleanup()
