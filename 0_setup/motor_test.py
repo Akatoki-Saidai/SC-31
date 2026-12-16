@@ -2,7 +2,7 @@ import RPi.GPIO as GPIO
 import time
 
 # 使用するGPIOピン番号（BCMモード）
-PWM_PIN = 4
+PWM_PIN = 18
 # PWM周波数（Hz）
 FREQUENCY = 1000
 
