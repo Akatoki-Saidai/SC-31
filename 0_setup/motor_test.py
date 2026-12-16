@@ -4,6 +4,7 @@ import time
 # 使用するGPIOピン番号（BCMモード）
 M1_PIN = 18
 M2_PIN = 27
+nSLEEP = 9
 # PWM周波数（Hz）
 FREQUENCY = 1000
 
@@ -11,7 +12,8 @@ FREQUENCY = 1000
 GPIO.setmode(GPIO.BCM)
 GPIO.setup(M1_PIN, GPIO.OUT)
 GPIO.setup(M2_PIN, GPIO.OUT)
-
+GPIO.setup(nSLEEP, GPIO.OUT)
+GPIO.output(nSLEEP, GPIO.HIGH)  # nSLEEPピンをHIGHに設定してモータードライバを有効化
 # PWMインスタンスの生成
 m1 = GPIO.PWM(M1_PIN, FREQUENCY)
 m2 = GPIO.PWM(M2_PIN, FREQUENCY)
