@@ -19,15 +19,10 @@ pwm.start(0)
 try:
     print("PWM出力を開始します（Ctrl+Cで終了）")
     while True:
-        # デューティ比を 0% から 100% まで徐々に上げる
-        for duty in range(0, 101, 5):
-            pwm.ChangeDutyCycle(duty)
-            time.sleep(0.05)
-        
-        # デューティ比を 100% から 0% まで徐々に下げる
-        for duty in range(100, -1, -5):
-            pwm.ChangeDutyCycle(duty)
-            time.sleep(0.05)
+        pwm.ChangeDutyCycle(50)  # デューティ比を50%に設定
+        time.sleep(2)  # 2秒間待機
+        pwm.ChangeDutyCycle(100)  # デューティ比を100%に設定
+        time.sleep(2)  # 2秒間待機
 
 except KeyboardInterrupt:
     print("\n終了処理を実行中...")
