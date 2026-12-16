@@ -15,12 +15,13 @@ def set_angle(angle: float):
 
 
 try:
-    for deg in [0, 90, 180, 90]:
-        set_angle(deg)
-        time.sleep(1.0)
+    while True:
+        for deg in [0, 90, 180, 90]:
+            set_angle(deg)
+            time.sleep(1.0)
 finally:
     # 停止後に信号出力をオフ（ジッターや保持電流の抑制）
-    m1.set_servo_pulsewidth(SERVO_PIN, 0)
+    m1.set_servo_pulsewidth(SERVO_PIN1, 0)
     m1.stop()
-    m2.set_servo_pulsewidth(SERVO_PIN, 0)
+    m2.set_servo_pulsewidth(SERVO_PIN2, 0)
     m2.stop()
