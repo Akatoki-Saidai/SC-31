@@ -25,6 +25,8 @@ m2.start(0)
 try:
     print("PWM出力を開始します（Ctrl+Cで終了）")
     while True:
+        m1.ChangeDutyCycle(100)  # デューティ比を100%に設定
+        time.sleep(2)  # 2秒間待機
         m2.ChangeDutyCycle(100)  # デューティ比を100%に設定
         time.sleep(2)  # 2秒間待機
 except KeyboardInterrupt:
