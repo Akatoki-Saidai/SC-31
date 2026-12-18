@@ -20,8 +20,13 @@ m1 = GPIO.PWM(M1_PIN, FREQUENCY)
 m2 = GPIO.PWM(M2_PIN, FREQUENCY)
 
 # デューティ比 0% でPWM出力開始
-s1.start(0)
-s2.start(0)
+m1.start(0)
+m2.start(0)
+
+SERVO_PIN1 = 12
+SERVO_PIN2 = 13
+s1 = pigpio.pi()
+s2 = pigpio.pi()
 
 def set_angle(angle: float):
     # 0〜180度を 500〜2400us のパルス幅に変換
