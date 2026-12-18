@@ -58,6 +58,14 @@ if __name__ == "__main__":
 import time
 import math
 import numpy as np
+<<<<<<< HEAD
+=======
+
+# I2C settings
+I2C_ADDRESS = 0x69
+I2C_BUS = 1
+
+>>>>>>> 6512490 (changed i2c address in def_6axisIMU.py)
 # Measurement phase
 PHASE = "descent"  # descent: during free fall, landed: after landing
 
