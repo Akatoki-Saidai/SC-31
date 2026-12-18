@@ -4,7 +4,6 @@ import queue
 import threading
 import numpy as np
 import cv2
-import math import sqrt, cos, sin
 from smbus2 import SMBus
 
 sys.path.insert(
