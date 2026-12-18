@@ -4,7 +4,6 @@ import queue
 import threading
 import numpy as np
 import cv2
-import math
 from smbus2 import SMBus
 
 sys.path.insert(
@@ -18,6 +17,13 @@ from def_6axisIMU import ICM
 LIMIT_DEG = 30.0     # 異常とみなす傾き
 ABNORMAL_TIME = 2.0  # 異常継続時間
 EXPECTED_Z_SIGN = 1  # 正常時のZ軸加速度の符号（上下逆なら-1）
+
+goal_lat=35.864194 #目標緯度（仮置き）
+goal_lon=139.608028 #目標経度（仮置き）
+
+a = 6378137.0 # equatorial radius[m]
+e_2 = 0.00669437999014132 #first eccentricity（WGS84）
+
 
 # OpenCVのHSV範囲: H=0〜179, S=0〜255, V=0〜255
 Parachute_color_range = [
@@ -108,7 +114,42 @@ top_crop_ratio=0.0,
         result["error"] = True
         return result
 
+
+
+
+#Hubeny's Formula
+def distance_to_goal(lat1,lon1,lat2,lon2):
+    phi_ave = (lat1+lat2)/2
+    delta_phi = lat2-lat1
+    delta_lambda = lon2-lon1
+
+    M = a*(1-e_2)/(sqrt(1-e_2*sin(phi_ave)**2))**3 #meridian radius of curvature
+    N = a/sqrt(1-e_2*sin(phi_ave)**2) #prime vertical radius of curvature
+
+    distance = sqrt((M*delta_phi)**2+(N*cos(phi_ave)*delta_lambda)**2) #[m]
+    return distance
+
 def run_long_distance_phase(dictionary):
+    
+    lat_now = dictionary["lat"]
+    lon_now = dictionary["lon"]
+
+    distance = distance_to_goal(lat_now, lon_now, goal_lat, goal_lon)
+
+    if distance <= 10:
+        '''Go phase4'''
+        pass 
+
+    detect_result = detect_parachute(frame,hsv_ranges,area_ratio_threshold,top_crop_ratio)
+
+    if detect_result["detected"] == True:
+        '''avoidance phase'''
+
+    
+
+    
+
+
     pass
 
 while True:
