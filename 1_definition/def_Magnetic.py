@@ -3,7 +3,6 @@
 # Plz refer to -> https://akizukidenshi.com/goodsaffix/BM1422AGMV.pdf
 # ----------------------------------------
 from smbus2 import SMBus
-import numpy as np
 
 # def I2C address
 I2C_ADDRESS = 0x0E
