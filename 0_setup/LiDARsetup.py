@@ -9,43 +9,39 @@ import sys
 import time
 import serial
 
-# Raspberry Pi のUARTデバイス（USB-UART変換器なら "/dev/ttyUSB0" 等に変更）
 PORT = "/dev/serial0"
 BAUDRATE = 115200
 
-# コマンド定義（[Benewake TFmini-S User Manual](https://benewake.com "Benewake TFmini-S User Manual") 準拠）
-CMD_SET_I2C = bytes([0x5A, 0x05, 0x0A, 0x01, 0x6A])  # 通信モードを I2C (0x01) に設定
-CMD_SAVE    = bytes([0x5A, 0x04, 0x11, 0x6F])        # 設定を不揮発メモリに保存
+CMD_STOP_OUT = bytes([0x5A, 0x05, 0x07, 0x00, 0x66])  # データ出力一時停止
+CMD_SET_I2C  = bytes([0x5A, 0x05, 0x0A, 0x01, 0x6A])  # 通信モードを I2C に設定
+CMD_SAVE     = bytes([0x5A, 0x04, 0x11, 0x6F])        # 設定を不揮発メモリに保存
+
+
+def send_cmd(ser: serial.Serial, name: str, cmd: bytes, wait: float = 0.2) -> None:
+    ser.reset_input_buffer()
+    print(f"[{name}] 送信: {cmd.hex(' ').upper()}")
+    ser.write(cmd)
+    ser.flush()
+    time.sleep(wait)
+    try:
+        resp = ser.read(ser.in_waiting or 16)
+        print(f"[{name}] 応答: {resp.hex(' ').upper() if resp else '(応答なし)'}")
+    except serial.SerialException as e:
+        print(f"[{name}] 読み取りスキップ: {e}")
 
 
 def main() -> None:
     port = sys.argv[1] if len(sys.argv) > 1 else PORT
+    with serial.Serial(port, BAUDRATE, timeout=0.5) as ser:
+        print(f"Connected to {port}")
+        # 1. まず連続出力(59 59...)を止める
+        send_cmd(ser, "出力停止", CMD_STOP_OUT, 0.2)
+        # 2. I2Cモードへ変更
+        send_cmd(ser, "I2C設定 ", CMD_SET_I2C, 0.2)
+        # 3. 設定保存（これがないと電源OFFでUARTに戻る）
+        send_cmd(ser, "設定保存", CMD_SAVE, 0.5)
 
-    try:
-        with serial.Serial(port, BAUDRATE, timeout=1.0) as ser:
-            print(f"Connected to {port} at {BAUDRATE} bps")
-            ser.reset_input_buffer()
-
-            # 1. I2Cモード切り替えコマンド送信
-            print(f"Sending I2C mode command: {CMD_SET_I2C.hex(' ').upper()}")
-            ser.write(CMD_SET_I2C)
-            time.sleep(0.2)
-            resp1 = ser.read(ser.in_waiting or 16)
-            print(f"Response: {resp1.hex(' ').upper()}")
-
-            # 2. 設定保存コマンド送信（必須：これがないと電源OFFでUARTに戻ります）
-            print(f"Sending Save command:     {CMD_SAVE.hex(' ').upper()}")
-            ser.write(CMD_SAVE)
-            time.sleep(0.5)
-            resp2 = ser.read(ser.in_waiting or 16)
-            print(f"Response: {resp2.hex(' ').upper()}")
-
-            print("\n完了しました。TFmini-Sの電源を入れ直し、I2C配線（SDA/SCL）へ繋ぎ替えてください。")
-            print("デフォルトのI2Cアドレスは 0x10 です（i2cdetect -y 1 で確認可能）。")
-
-    except serial.SerialException as e:
-        print(f"シリアルポートエラー: {e}", file=sys.stderr)
-        sys.exit(1)
+    print("\n処理完了。TFmini-Sの電源（5V）を一度抜き差しし、I2C配線（SDA/SCL）へ繋ぎ替えてください。")
 
 
 if __name__ == "__main__":
