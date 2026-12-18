@@ -130,6 +130,26 @@ def distance_to_goal(lat1,lon1,lat2,lon2):
     return distance
 
 def run_long_distance_phase(dictionary):
+    
+    lat_now = dictionary["lat"]
+    lon_now = dictionary["lon"]
+
+    distance = distance_to_goal(lat_now, lon_now, goal_lat, goal_lon)
+
+    if distance <= 10:
+        '''Go phase4'''
+        pass 
+
+    detect_result = detect_parachute(frame,hsv_ranges,area_ratio_threshold,top_crop_ratio)
+
+    if detect_result["detected"] == True:
+        '''avoidance phase'''
+
+    
+
+    
+
+
     pass
 
 while True:

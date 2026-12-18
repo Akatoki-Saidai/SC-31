@@ -371,7 +371,7 @@ class GNSS:
         if flag ==1:
 
             while not stop_event.is_set():
-                gnss_data = self.get_ubx_nav_pvt(bus)
+                gnss_data = self.get_ubx_nav_pvt(self.bus)
                 if gnss_data is not None:
                     try:
                         gnss_queue.put_nowait(gnss_data)
