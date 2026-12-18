@@ -129,10 +129,30 @@ def distance_to_goal(lat1,lon1,lat2,lon2):
     distance = sqrt((M*delta_phi)**2+(N*cos(phi_ave)*delta_lambda)**2) #[m]
     return distance
 
-def run_long_distance_phase(dictionary):
-    
-    lat_now = dictionary["lat"]
-    lon_now = dictionary["lon"]
+
+def cal_goal_azimuth(lat,lon,goal_lat,goal_lon):
+    X = sin(goal_lon-lon)cos(goal_lat)
+    Y = cos(lat)sin(goal_lat)-sin(lat)cos(goal_lat)cos(goal_lon-lon)
+    theta_goal = atan2(X,Y)
+    return theta_goal
+
+#calculate the angle of rotation
+def rotate_cansat(telemetry):
+    offset,scale = bm.clibrate_mag()
+    cansat_azimuth = bm.calculate_heading(telemetry,offset,scale,roll_deg,pitch_deg)
+
+    lat = telemetry["GNSS"]["lat"]
+    lon = telemetry["GNSS"]["lon"]
+    goal_azimuth = cal_goal_azimuth(lat,lon,goal_lat,goal_lon)
+
+    rot_deg = cansat_azimuth - goal_azimuth
+
+    return rot_deg
+
+def run_long_distance_phase(telemetry):
+
+    lat_now = telemetry["GNSS"]["lat"]
+    lon_now = telemetry["GNSS"]["lon"]
 
     distance = distance_to_goal(lat_now, lon_now, goal_lat, goal_lon)
 
@@ -143,7 +163,7 @@ def run_long_distance_phase(dictionary):
     detect_result = detect_parachute(frame,hsv_ranges,area_ratio_threshold,top_crop_ratio)
 
     if detect_result["detected"] == True:
-        '''avoidance phase'''
+        '''avoidance action'''
 
     
 
