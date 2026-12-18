@@ -74,7 +74,12 @@ class BM:
         heading_deg = (heading_deg) % 360
         return heading_deg
 
-
+if __name__ == "__main__":
+    import time
+    BM = BM(SMBus(1))
+    while True:
+        print(BM.read())
+        time.sleep(1)
 
 '''
 import time
