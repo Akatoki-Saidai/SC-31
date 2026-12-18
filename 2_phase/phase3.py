@@ -129,13 +129,25 @@ def distance_to_goal(lat1,lon1,lat2,lon2):
     distance = sqrt((M*delta_phi)**2+(N*cos(phi_ave)*delta_lambda)**2) #[m]
     return distance
 
+
+def cal_goal_azimuth(lat,lon,goal_lat,goal_lon):
+    X = sin(goal_lon-lon)cos(goal_lat)
+    Y = cos(lat)sin(goal_lat)-sin(lat)cos(goal_lat)cos(goal_lon-lon)
+    theta_goal = atan2(X,Y)
+    return theta_goal
+
+#calculate the angle of rotation
 def rotate_cansat(telemetry):
     offset,scale = bm.clibrate_mag()
     cansat_azimuth = bm.calculate_heading(telemetry,offset,scale,roll_deg,pitch_deg)
-    
-    # goal_azimuth = 
 
-    pass
+    lat = telemetry["GNSS"]["lat"]
+    lon = telemetry["GNSS"]["lon"]
+    goal_azimuth = cal_goal_azimuth(lat,lon,goal_lat,goal_lon)
+
+    rot_deg = cansat_azimuth - goal_azimuth
+
+    return rot_deg
 
 def run_long_distance_phase(telemetry):
 
