@@ -40,7 +40,6 @@ try:
     while True:
         m1.ChangeDutyCycle(100)  # デューティ比を100%に設定
         m2.ChangeDutyCycle(100)  # デューティ比を100%に設定
-        time.sleep(2)  # 2秒間待機
         for deg in [0, 90, 180, 90]:
             set_angle(deg)
             time.sleep(1.0)
