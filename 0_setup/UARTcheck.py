@@ -3,27 +3,23 @@ import time
 
 PORT = "/dev/serial0"
 
-with serial.Serial(PORT, 115200, timeout=0.1) as ser:
+with serial.Serial(PORT, 115200, timeout=1) as ser:
+
     ser.reset_input_buffer()
 
-    ser.write(bytes.fromhex("5A 04 01 5F"))
+    test_data = b"UART_TEST_12345"
+
+    ser.write(test_data)
     ser.flush()
 
-    deadline = time.monotonic() + 2
-    buffer = bytearray()
+    time.sleep(0.1)
 
-    while time.monotonic() < deadline:
-        buffer.extend(ser.read(ser.in_waiting or 1))
+    received = ser.read(len(test_data))
 
-        for i in range(len(buffer) - 6):
-            frame = buffer[i:i+7]
+    print("送信:", test_data)
+    print("受信:", received)
 
-            if (
-                frame[:3] == bytes.fromhex("5A 07 01")
-                and sum(frame[:6]) & 0xFF == frame[6]
-            ):
-                print("UART双方向通信成功")
-                print("Firmware:", list(frame[3:6]))
-                raise SystemExit(0)
-
-    print("コマンド応答なし")
+    if received == test_data:
+        print("UART TX/RX 正常")
+    else:
+        print("UART TX/RX 異常")
