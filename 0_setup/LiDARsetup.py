@@ -4,32 +4,75 @@ import time
 PORT = "/dev/serial0"
 BAUDRATE = 115200
 
-CMD_I2C = bytes.fromhex("5A 05 0A 01 6A")
-CMD_SAVE = bytes.fromhex("5A 04 11 6F")
+CMD_VERSION = bytes.fromhex("5A 04 01 5F")
 
-with serial.Serial(PORT, BAUDRATE, timeout=0.5) as ser:
+with serial.Serial(PORT, BAUDRATE, timeout=0.1) as ser:
 
     ser.reset_input_buffer()
 
-    # I2Cモード変更
-    ser.write(CMD_I2C)
-    ser.flush()
-    time.sleep(0.2)
+    print("ファームウェア取得コマンド送信")
 
-    print("I2C変更コマンド送信完了")
-
-    # 設定保存
-    ser.write(CMD_SAVE)
+    ser.write(CMD_VERSION)
     ser.flush()
 
-    print("設定保存コマンド送信完了")
+    print("送信:", CMD_VERSION.hex(" "))
 
-    time.sleep(2)
+    buffer = bytearray()
+    deadline = time.monotonic() + 5
 
-    response = ser.read_all()
-    print("UART応答:", response.hex(" "))
+    found = False
+    received_bytes = 0
 
-    if bytes.fromhex("5A 05 11 00 70") in response:
-        print("保存成功応答を確認")
+    while time.monotonic() < deadline:
+
+        data = ser.read(ser.in_waiting or 1)
+
+        if not data:
+            continue
+
+        received_bytes += len(data)
+        buffer.extend(data)
+
+        while len(buffer) >= 7:
+
+            # 応答ヘッダーを検索
+            pos = buffer.find(b"\x5A\x07\x01")
+
+            if pos == -1:
+                buffer = buffer[-2:]
+                break
+
+            del buffer[:pos]
+
+            if len(buffer) < 7:
+                break
+
+            frame = bytes(buffer[:7])
+
+            # チェックサム確認
+            if sum(frame[:6]) & 0xFF == frame[6]:
+
+                print("\n応答フレーム検出")
+                print("HEX:", frame.hex(" "))
+
+                print(
+                    "Firmware Version:",
+                    f"{frame[3]}.{frame[4]}.{frame[5]}"
+                )
+
+                found = True
+                break
+
+            del buffer[0]
+
+        if found:
+            break
+
+    print("\n--- 結果 ---")
+    print("総受信バイト数:", received_bytes)
+
+    if found:
+        print("UART双方向通信成功")
     else:
-        print("保存成功応答は確認できませんでした")
+        print("ファームウェア応答なし")
+        print("UART送信経路またはTFmini-S側を確認")
