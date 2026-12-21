@@ -21,7 +21,7 @@ ENC_B2 = 24
 # ===== 設定 =====
 
 PWM_FREQ = 1000
-DUTY = 50
+DUTY = 100
 RUN_TIME = 10
 
 GEAR_RATIO = 250
