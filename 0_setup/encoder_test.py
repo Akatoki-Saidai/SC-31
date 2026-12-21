@@ -60,11 +60,16 @@ def encoder_callback(channel):
             counts[1] += 1
 
 for pin in encoder_pins:
-    GPIO.add_event_detect(
-        pin,
-        GPIO.BOTH,
-        callback=encoder_callback
-    )
+    try:
+        GPIO.add_event_detect(
+            pin,
+            GPIO.BOTH,
+            callback=encoder_callback
+        )
+        print(f"GPIO{pin}: 割り込み登録成功")
+
+    except RuntimeError as e:
+        print(f"GPIO{pin}: 割り込み登録失敗: {e}")
 
 # ===== PWM初期化 =====
 
