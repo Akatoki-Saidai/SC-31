@@ -1,64 +1,37 @@
-import serial
+from smbus2 import SMBus, i2c_msg
 import time
 
-PORT = "/dev/serial0"
-BAUDRATE = 115200
+BUS = 1
+ADDR = 0x10
 
-CMD_I2C = bytes.fromhex("5A 05 0A 01 6A")
+CMD_SAVE = bytes.fromhex("5A 04 11 6F")
 
-with serial.Serial(PORT, BAUDRATE, timeout=0.1) as ser:
+with SMBus(BUS) as bus:
 
-    print("UART距離データ取得中...")
+    print("I2C設定保存開始")
 
-    deadline = time.monotonic() + 5
-    buffer = bytearray()
-    received = False
+    # 保存コマンド送信
+    write = i2c_msg.write(ADDR, CMD_SAVE)
+    bus.i2c_rdwr(write)
 
-    while time.monotonic() < deadline:
-        buffer.extend(ser.read(ser.in_waiting or 1))
+    print("保存コマンド送信完了")
 
-        while len(buffer) >= 9:
-            pos = buffer.find(b"\x59\x59")
+    # 保存処理待機
+    time.sleep(2)
 
-            if pos == -1:
-                buffer = buffer[-1:]
-                break
+    # 応答取得
+    read = i2c_msg.read(ADDR, 5)
+    bus.i2c_rdwr(read)
 
-            del buffer[:pos]
+    response = bytes(read)
 
-            if len(buffer) < 9:
-                break
+    print("応答:", response.hex(" "))
 
-            frame = bytes(buffer[:9])
-            del buffer[:9]
+    if response == bytes.fromhex("5A 05 11 00 70"):
+        print("不揮発メモリへの保存成功")
 
-            if sum(frame[:8]) & 0xFF != frame[8]:
-                continue
+    elif response == bytes.fromhex("5A 05 11 01 71"):
+        print("設定保存失敗")
 
-            distance = int.from_bytes(frame[2:4], "little")
-            strength = int.from_bytes(frame[4:6], "little")
-
-            print(f"距離: {distance} cm")
-            print(f"信号強度: {strength}")
-
-            received = True
-            break
-
-        if received:
-            break
-
-    if not received:
-        raise RuntimeError("UARTデータ取得失敗")
-
-    input("\nEnterでI2Cモードへ変更します...")
-
-    ser.reset_input_buffer()
-
-    ser.write(CMD_I2C)
-    ser.flush()
-
-    print("I2Cモード変更コマンド送信完了")
-
-    time.sleep(0.5)
-
-print("UART処理終了")
+    else:
+        print("予期しない応答")
