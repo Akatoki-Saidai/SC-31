@@ -29,8 +29,8 @@ PWM_FREQUENCY = 1000
 
 # エンコーダの4逓倍カウント数 / 車輪1回転
 # 実際のギア比・エンコーダ仕様から設定する
-ENCODER_CPR_A = 20
-ENCODER_CPR_B = 20
+ENCODER_CPR_A = 5000
+ENCODER_CPR_B = 5000
 
 # Motor GPIO
 MOTOR_A_IN1 = 17
@@ -178,14 +178,7 @@ class Encoder:
             return
 
         with self.lock:
-
-            new_state = self._read_state()
-
-            self.count += self.TRANSITIONS.get(
-                (self.state, new_state), 0
-            )
-
-            self.state = new_state
+            self.count += 1
 
     def get_count(self):
 
