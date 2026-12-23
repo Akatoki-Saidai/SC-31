@@ -45,4 +45,14 @@ class TFmini:
             return None
         else:
             return distance
-        
+
+if __name__ == "__main__":
+    with SMBus(1) as bus:
+        lidar = TFmini(bus)
+        while True:
+            distance = lidar.read()
+            if distance is not None:
+                print(f"Distance: {distance} cm")
+            else:
+                print("Invalid reading")
+            time.sleep(0.1)
