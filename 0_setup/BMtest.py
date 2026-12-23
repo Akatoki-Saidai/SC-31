@@ -224,13 +224,13 @@ class MotorController:
 
         speed = max(-100, min(100, speed))
 
-        # 方向切替時に一旦PWM停止
+        # PWM停止
         lgpio.tx_pwm(
-            self.chip, in1, 0, 0
+            self.chip, in1, PWM_FREQUENCY, 0
         )
 
         lgpio.tx_pwm(
-            self.chip, in2, 0, 0
+            self.chip, in2, PWM_FREQUENCY, 0
         )
 
         if speed > 0:
