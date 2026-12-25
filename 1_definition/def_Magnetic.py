@@ -78,7 +78,7 @@ if __name__ == "__main__":
     BM = BM(SMBus(1))
     while True:
         print(BM.read())
-        time.sleep(1)
+        time.sleep(0.01)
 
 '''
 import time
