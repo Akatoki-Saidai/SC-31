@@ -1,78 +1,37 @@
-import serial
+from smbus2 import SMBus, i2c_msg
 import time
 
-PORT = "/dev/serial0"
-BAUDRATE = 115200
+BUS = 1
+ADDR = 0x10
 
-CMD_VERSION = bytes.fromhex("5A 04 01 5F")
+CMD_SAVE = bytes.fromhex("5A 04 11 6F")
 
-with serial.Serial(PORT, BAUDRATE, timeout=0.1) as ser:
+with SMBus(BUS) as bus:
 
-    ser.reset_input_buffer()
+    print("I2C設定保存開始")
 
-    print("ファームウェア取得コマンド送信")
+    # 保存コマンド送信
+    write = i2c_msg.write(ADDR, CMD_SAVE)
+    bus.i2c_rdwr(write)
 
-    ser.write(CMD_VERSION)
-    ser.flush()
+    print("保存コマンド送信完了")
 
-    print("送信:", CMD_VERSION.hex(" "))
+    # 保存処理待機
+    time.sleep(2)
 
-    buffer = bytearray()
-    deadline = time.monotonic() + 5
+    # 応答取得
+    read = i2c_msg.read(ADDR, 5)
+    bus.i2c_rdwr(read)
 
-    found = False
-    received_bytes = 0
+    response = bytes(read)
 
-    while time.monotonic() < deadline:
+    print("応答:", response.hex(" "))
 
-        data = ser.read(ser.in_waiting or 1)
+    if response == bytes.fromhex("5A 05 11 00 70"):
+        print("不揮発メモリへの保存成功")
 
-        if not data:
-            continue
+    elif response == bytes.fromhex("5A 05 11 01 71"):
+        print("設定保存失敗")
 
-        received_bytes += len(data)
-        buffer.extend(data)
-
-        while len(buffer) >= 7:
-
-            # 応答ヘッダーを検索
-            pos = buffer.find(b"\x5A\x07\x01")
-
-            if pos == -1:
-                buffer = buffer[-2:]
-                break
-
-            del buffer[:pos]
-
-            if len(buffer) < 7:
-                break
-
-            frame = bytes(buffer[:7])
-
-            # チェックサム確認
-            if sum(frame[:6]) & 0xFF == frame[6]:
-
-                print("\n応答フレーム検出")
-                print("HEX:", frame.hex(" "))
-
-                print(
-                    "Firmware Version:",
-                    f"{frame[3]}.{frame[4]}.{frame[5]}"
-                )
-
-                found = True
-                break
-
-            del buffer[0]
-
-        if found:
-            break
-
-    print("\n--- 結果 ---")
-    print("総受信バイト数:", received_bytes)
-
-    if found:
-        print("UART双方向通信成功")
     else:
-        print("ファームウェア応答なし")
-        print("UART送信経路またはTFmini-S側を確認")
+        print("予期しない応答")

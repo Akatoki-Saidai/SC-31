@@ -14,8 +14,10 @@ class TFmini:
             #Obtain Data Frame in 9bytes-cm  
             command = [0x5A, 0x05, 0x00, 0x01, 0x60]
 
-            write_data = self.i2c_msg.write(LiDAR_addr, command)
+            write_data = i2c_msg.write(LiDAR_addr, command)
             self.bus.i2c_rdwr(write_data)
+
+            time.sleep(0.001)
                         
             read_data = i2c_msg.read(LiDAR_addr, 9)
             self.bus.i2c_rdwr(read_data)
@@ -45,4 +47,14 @@ class TFmini:
             return None
         else:
             return distance
-        
+
+if __name__ == "__main__":
+    with SMBus(1) as bus:
+        lidar = TFmini(bus)
+        while True:
+            distance = lidar.read()
+            if distance is not None:
+                print(f"Distance: {distance} cm")
+            else:
+                print("Invalid reading")
+            time.sleep(0.1)
